@@ -67,7 +67,7 @@ interface NuvoraState {
   bookmarksByDoc: Record<string, Bookmark[]>;
   versionsByDoc: Record<string, VersionSnapshot[]>;
 
-  activeView: 'dashboard' | 'editor';
+  activeView: 'landing' | 'dashboard' | 'editor';
   selectedFolderId: string | null;
   dashboardFilter: 'all' | 'recent' | 'favorites' | 'trash';
   globalSearch: string;
@@ -108,7 +108,7 @@ interface NuvoraState {
   triggerCloudSync: (silent?: boolean) => Promise<void>;
 
   // Dashboard / Workspace
-  setActiveView: (view: 'dashboard' | 'editor') => void;
+  setActiveView: (view: 'landing' | 'dashboard' | 'editor') => void;
   setSelectedFolderId: (id: string | null) => void;
   setDashboardFilter: (filter: 'all' | 'recent' | 'favorites' | 'trash') => void;
   setGlobalSearch: (q: string) => void;
@@ -187,16 +187,16 @@ interface NuvoraState {
 }
 
 function getInitialTheme(): 'light' | 'dark' {
-  if (typeof window === 'undefined') return 'dark';
-  const saved = window.localStorage.getItem('nuvora_theme');
+  if (typeof window === 'undefined') return 'light';
+  const saved = window.localStorage.getItem('nuvora_theme_v2_v2');
   if (saved === 'light' || saved === 'dark') return saved;
-  return 'dark'; // Default to Dark Theme
+  return 'light';
 }
 
 function applyThemeClass(theme: 'light' | 'dark') {
   if (typeof document === 'undefined') return;
   document.documentElement.classList.toggle('dark', theme === 'dark');
-  window.localStorage.setItem('nuvora_theme', theme);
+  window.localStorage.setItem('nuvora_theme_v2', theme);
 }
 
 export const useNuvoraStore = create<NuvoraState>((set, get) => {
@@ -227,7 +227,7 @@ export const useNuvoraStore = create<NuvoraState>((set, get) => {
     bookmarksByDoc: {},
     versionsByDoc: {},
 
-    activeView: 'dashboard',
+    activeView: 'landing',
     selectedFolderId: null,
     dashboardFilter: 'all',
     globalSearch: '',
@@ -235,7 +235,7 @@ export const useNuvoraStore = create<NuvoraState>((set, get) => {
     activeTabId: null,
 
     activeTool: 'select',
-    toolColor: '#818cf8',
+    toolColor: '#C85A32',
     toolStrokeWidth: 3,
     toolOpacity: 1,
     selectedAnnotationId: null,

@@ -4,6 +4,7 @@ import { AuthModal } from './components/AuthModal';
 import { CommandPalette } from './components/CommandPalette';
 import { Dashboard } from './components/Dashboard';
 import { EditorWorkspace } from './components/EditorWorkspace';
+import { LandingPage } from './components/LandingPage';
 import { TabBar } from './components/TabBar';
 import { useNuvoraStore } from './store/useNuvoraStore';
 
@@ -88,32 +89,38 @@ export function App() {
 
   if (!initialized) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#09090b] text-zinc-400 text-sm font-medium">
-        Loading Nuvora...
+      <div className="h-screen w-screen flex items-center justify-center bg-[#F7F6F2] dark:bg-[#111110] text-[#6B6760] text-sm">
+        Opening Nuvora...
       </div>
     );
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#fafaf9] dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100">
-      {!focusMode && !presentationMode && <TabBar />}
-      {activeView === 'dashboard' ? <Dashboard /> : <EditorWorkspace />}
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#F7F6F2] dark:bg-[#111110] text-[#141413] dark:text-[#F4F3EF]">
+      {activeView !== 'landing' && !focusMode && !presentationMode && <TabBar />}
+      {activeView === 'landing' ? (
+        <LandingPage />
+      ) : activeView === 'dashboard' ? (
+        <Dashboard />
+      ) : (
+        <EditorWorkspace />
+      )}
 
       <AuthModal />
       <CommandPalette />
 
       {shortcutHelpOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShortcutHelpOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-[#111114] rounded-2xl border border-zinc-200 dark:border-white/[0.1] shadow-2xl p-6"
+            className="w-full max-w-md bg-white dark:bg-[#191917] rounded-2xl border border-[#E6E3DC] dark:border-white/[0.1] shadow-2xl p-6"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold font-display">Keyboard Shortcuts</h3>
-              <button type="button" onClick={() => setShortcutHelpOpen(false)} className="text-zinc-400 hover:text-zinc-200">
+              <h3 className="text-sm font-semibold">Keyboard Shortcuts</h3>
+              <button type="button" onClick={() => setShortcutHelpOpen(false)} className="text-[#6B6760]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -126,11 +133,9 @@ export function App() {
                 ['Delete / Backspace', 'Delete Selected Annotation'],
                 ['Escape', 'Exit Focus Mode, Presentation, or Modal'],
               ].map(([keys, desc]) => (
-                <div key={keys} className="flex items-center justify-between py-1.5 border-b border-zinc-100 dark:border-white/[0.06]">
-                  <span className="text-zinc-600 dark:text-zinc-300">{desc}</span>
-                  <kbd className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] font-mono text-[11px] text-zinc-300">
-                    {keys}
-                  </kbd>
+                <div key={keys} className="flex items-center justify-between py-1.5 border-b border-[#EAE7E0] dark:border-white/[0.06]">
+                  <span className="text-[#6B6760] dark:text-[#9A968E]">{desc}</span>
+                  <kbd className="px-2 py-0.5 rounded-md bg-[#F7F6F2] dark:bg-white/[0.06] font-mono text-[11px]">{keys}</kbd>
                 </div>
               ))}
             </div>
@@ -145,10 +150,10 @@ export function App() {
             key={t.id}
             className={`pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border backdrop-blur-md ${
               t.type === 'error'
-                ? 'bg-rose-600/95 text-white border-rose-500'
+                ? 'bg-rose-600 text-white border-rose-500'
                 : t.type === 'success'
-                ? 'bg-indigo-600/95 text-white border-indigo-400/50'
-                : 'bg-[#18181b]/95 text-zinc-100 border-white/[0.1]'
+                ? 'bg-[#141413] dark:bg-[#F4F3EF] text-[#FAF9F6] dark:text-[#111110] border-transparent'
+                : 'bg-white dark:bg-[#191917] text-[#141413] dark:text-[#F4F3EF] border-[#E6E3DC] dark:border-white/[0.1]'
             }`}
           >
             <span>{t.text}</span>

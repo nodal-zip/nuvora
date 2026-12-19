@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ChevronDown,
   ChevronRight,
@@ -8,6 +9,7 @@ import {
   Copy,
   Download,
   Edit3,
+  FilePlus2,
   FileText,
   Folder as FolderIcon,
   FolderInput,
@@ -16,7 +18,6 @@ import {
   Plus,
   RotateCcw,
   Search,
-  Sparkles,
   Star,
   Tag,
   Trash2,
@@ -28,7 +29,7 @@ import { useNuvoraStore } from '../store/useNuvoraStore';
 import type { Folder, PdfDocumentMeta, WorkspaceBackup } from '../types/nuvora';
 import { PdfPageCanvas } from './PdfPageCanvas';
 
-const FOLDER_COLORS = ['#818cf8', '#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa'];
+const FOLDER_COLORS = ['#C85A32', '#2F6F4E', '#2B5B84', '#8B5E3C', '#6B5B95', '#5A5A55'];
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -147,10 +148,7 @@ export const Dashboard: React.FC = () => {
     } else if (dialog.kind === 'rename-doc') {
       if (dialogInput.trim()) await renameDocument(dialog.doc.id, dialogInput);
     } else if (dialog.kind === 'tags-doc') {
-      const tags = dialogInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean);
+      const tags = dialogInput.split(',').map((t) => t.trim()).filter(Boolean);
       await updateDocumentTags(dialog.doc.id, tags);
     } else if (dialog.kind === 'move-doc') {
       await moveDocument(dialog.doc.id, dialogFolderPick || null);
@@ -209,8 +207,8 @@ export const Dashboard: React.FC = () => {
             onClick={() => setSelectedFolderId(folder.id)}
             className={`group flex items-center gap-2 pr-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-all ${
               isSelected
-                ? 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-200 ring-1 ring-indigo-500/20'
-                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
+                ? 'bg-[#141413]/[0.07] dark:bg-white/[0.09] text-[#141413] dark:text-[#F4F3EF]'
+                : 'text-[#6B6760] dark:text-[#9A968E] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
             }`}
           >
             <button
@@ -219,7 +217,7 @@ export const Dashboard: React.FC = () => {
                 e.stopPropagation();
                 setExpandedFolders((s) => ({ ...s, [folder.id]: !s[folder.id] }));
               }}
-              className="p-0.5 text-zinc-400 hover:text-zinc-200"
+              className="p-0.5 text-[#6B6760] dark:text-[#9A968E]"
             >
               {hasSub ? (
                 isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />
@@ -227,9 +225,9 @@ export const Dashboard: React.FC = () => {
                 <span className="inline-block w-3.5" />
               )}
             </button>
-            <FolderIcon className="w-4 h-4 shrink-0" style={{ color: folder.color }} strokeWidth={1.75} />
+            <FolderIcon className="w-4 h-4 shrink-0" style={{ color: folder.color }} strokeWidth={1.6} />
             <span className="truncate flex-1">{folder.name}</span>
-            <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500">{docCount}</span>
+            <span className="text-[10px] font-mono opacity-60">{docCount}</span>
             <div className="hidden group-hover:flex items-center gap-0.5">
               <button
                 type="button"
@@ -238,18 +236,18 @@ export const Dashboard: React.FC = () => {
                   e.stopPropagation();
                   openDialog({ kind: 'new-folder', parentId: folder.id });
                 }}
-                className="p-1 rounded hover:bg-white/10 hover:text-indigo-400"
+                className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
               >
                 <Plus className="w-3 h-3" />
               </button>
               <button
                 type="button"
-                title="Rename folder"
+                title="Rename"
                 onClick={(e) => {
                   e.stopPropagation();
                   openDialog({ kind: 'rename-folder', folder });
                 }}
-                className="p-1 rounded hover:bg-white/10 hover:text-indigo-400"
+                className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
               >
                 <Edit3 className="w-3 h-3" />
               </button>
@@ -260,7 +258,7 @@ export const Dashboard: React.FC = () => {
                   e.stopPropagation();
                   deleteFolder(folder.id);
                 }}
-                className="p-1 rounded hover:bg-white/10 hover:text-rose-400"
+                className="p-1 rounded hover:bg-rose-500/10 hover:text-rose-600"
               >
                 <Trash2 className="w-3 h-3" />
               </button>
@@ -286,7 +284,7 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div
-      className="flex-1 flex min-h-0 bg-[#fafaf9] dark:bg-[#09090b] nuvora-ambient"
+      className="flex-1 flex min-h-0 nuvora-paper-bg"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingFile(true);
@@ -321,19 +319,19 @@ export const Dashboard: React.FC = () => {
       />
 
       {/* Left Sidebar */}
-      <aside className="w-64 bg-white/80 dark:bg-[#0d0d10]/90 border-r border-zinc-200 dark:border-white/[0.07] flex-col shrink-0 hidden md:flex">
+      <aside className="w-64 bg-white/85 dark:bg-[#151514]/90 border-r border-[#E6E3DC] dark:border-white/[0.08] flex-col shrink-0 hidden md:flex">
         <div className="p-4">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all shadow-lg shadow-indigo-500/20"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#141413] dark:bg-[#F4F3EF] text-[#FAF9F6] dark:text-[#111110] text-xs font-semibold hover:opacity-90 transition-opacity"
           >
-            <Upload className="w-4 h-4" strokeWidth={2} />
+            <Upload className="w-4 h-4" strokeWidth={1.75} />
             <span>Import PDFs</span>
           </button>
         </div>
 
-        <nav className="px-3 space-y-1">
+        <nav className="px-3 space-y-0.5">
           {[
             { id: 'all' as const, label: 'All Documents', icon: FileText },
             { id: 'recent' as const, label: 'Recent', icon: Clock },
@@ -349,11 +347,11 @@ export const Dashboard: React.FC = () => {
                 onClick={() => setDashboardFilter(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
                   active
-                    ? 'bg-zinc-900 text-white dark:bg-white/[0.08] dark:text-white'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
+                    ? 'bg-[#141413]/[0.07] dark:bg-white/[0.09] text-[#141413] dark:text-[#F4F3EF] font-semibold'
+                    : 'text-[#6B6760] dark:text-[#9A968E] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
                 }`}
               >
-                <Icon className="w-4 h-4" strokeWidth={1.75} />
+                <Icon className="w-4 h-4" strokeWidth={1.6} />
                 <span>{item.label}</span>
               </button>
             );
@@ -361,33 +359,32 @@ export const Dashboard: React.FC = () => {
         </nav>
 
         <div className="mt-6 px-4 flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#6B6760] dark:text-[#9A968E]">
             Subjects
           </span>
           <button
             type="button"
             onClick={() => openDialog({ kind: 'new-folder', parentId: null })}
-            className="p-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors"
+            className="p-1 rounded-lg text-[#6B6760] hover:text-[#141413] dark:hover:text-[#F4F3EF] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
             title="New Subject / Folder"
           >
-            <FolderPlus className="w-3.5 h-3.5" />
+            <FolderPlus className="w-3.5 h-3.5" strokeWidth={1.6} />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5">{renderFolderTree(null)}</div>
 
-        {/* Cloud & Local Storage Footer */}
-        <div className="p-3.5 border-t border-zinc-200 dark:border-white/[0.07] space-y-2.5">
+        <div className="p-3.5 border-t border-[#E6E3DC] dark:border-white/[0.08] space-y-2.5">
           {!user && (
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
-              className="w-full flex items-center gap-2 p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-left hover:bg-indigo-500/15 transition-colors"
+              className="w-full flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F7F6F2] dark:bg-white/[0.04] border border-[#E6E3DC] dark:border-white/[0.08] text-left hover:border-[#C85A32]/50 transition-colors"
             >
-              <Cloud className="w-4 h-4 text-indigo-400 shrink-0" />
+              <Cloud className="w-4 h-4 text-[#C85A32] shrink-0" strokeWidth={1.6} />
               <div className="min-w-0">
-                <div className="text-[11px] font-semibold text-indigo-300">Enable Cloud Backup</div>
-                <div className="text-[10px] text-zinc-400 truncate">Sync PDFs via Supabase</div>
+                <div className="text-[11px] font-semibold">Enable Cloud Sync</div>
+                <div className="text-[10px] text-[#6B6760] dark:text-[#9A968E] truncate">Sign in with Supabase</div>
               </div>
             </button>
           )}
@@ -395,46 +392,45 @@ export const Dashboard: React.FC = () => {
             <button
               type="button"
               onClick={handleBackupDownload}
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-medium bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.07] text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-white/[0.15]"
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#F7F6F2] dark:bg-white/[0.04] border border-[#E6E3DC] dark:border-white/[0.08] hover:border-[#141413]/30 dark:hover:border-white/20"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export</span>
+              <Download className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span>Backup</span>
             </button>
             <button
               type="button"
               onClick={() => backupInputRef.current?.click()}
-              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-medium bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.07] text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-white/[0.15]"
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-medium bg-[#F7F6F2] dark:bg-white/[0.04] border border-[#E6E3DC] dark:border-white/[0.08] hover:border-[#141413]/30 dark:hover:border-white/20"
             >
-              <HardDriveUpload className="w-3.5 h-3.5" />
-              <span>Import</span>
+              <HardDriveUpload className="w-3.5 h-3.5" strokeWidth={1.6} />
+              <span>Restore</span>
             </button>
           </div>
         </div>
       </aside>
 
-      {/* Main Workspace Area */}
+      {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Header Bar */}
-        <div className="px-6 py-5 border-b border-zinc-200/80 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-4">
+        <div className="px-6 py-5 border-b border-[#E6E3DC] dark:border-white/[0.07] bg-white/60 dark:bg-[#151514]/60 backdrop-blur-sm flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50 tracking-tight font-display">
+            <h1 className="font-serif-editorial text-3xl text-[#141413] dark:text-[#F4F3EF] leading-none">
               {currentFolderName}
             </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-[#6B6760] dark:text-[#9A968E] mt-1.5">
               {filteredDocs.length} document{filteredDocs.length === 1 ? '' : 's'} •{' '}
-              {user ? 'Cloud synced with Supabase' : 'Local-first IndexedDB storage'}
+              {user ? 'Synced with Supabase' : 'Local-first storage'}
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
             <div className="relative">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+              <Search className="w-4 h-4 text-[#6B6760] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.6} />
               <input
                 type="text"
                 value={globalSearch}
                 onChange={(e) => setGlobalSearch(e.target.value)}
                 placeholder="Search PDFs or #tags..."
-                className="pl-9 pr-3.5 py-2 text-xs rounded-xl bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] focus:border-indigo-500 outline-none w-52 sm:w-64 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400"
+                className="pl-9 pr-3.5 py-2 text-xs rounded-xl bg-white dark:bg-white/[0.04] border border-[#E6E3DC] dark:border-white/[0.1] focus:border-[#C85A32] outline-none w-52 sm:w-64"
               />
             </div>
 
@@ -442,7 +438,7 @@ export const Dashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openDialog({ kind: 'merge-docs', docIds: selectedDocIds })}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#C85A32] text-white hover:opacity-90"
               >
                 <Combine className="w-3.5 h-3.5" />
                 <span>Merge ({selectedDocIds.length})</span>
@@ -452,7 +448,7 @@ export const Dashboard: React.FC = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="md:hidden flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white"
+              className="md:hidden flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#141413] dark:bg-[#F4F3EF] text-[#FAF9F6] dark:text-[#111110]"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Add PDF</span>
@@ -460,22 +456,21 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Document Grid */}
         <div className="flex-1 overflow-y-auto p-6">
           {isDraggingFile && (
-            <div className="mb-6 p-10 rounded-2xl border-2 border-dashed border-indigo-500/70 bg-indigo-500/10 text-center text-sm font-medium text-indigo-300">
-              Drop PDF files anywhere here to add them to {currentFolderName}
+            <div className="mb-6 p-10 rounded-2xl border-2 border-dashed border-[#C85A32] bg-[#C85A32]/5 text-center text-sm font-medium text-[#C85A32]">
+              Drop PDF files here to add them to {currentFolderName}
             </div>
           )}
 
           {dashboardFilter === 'trash' && trashedFolders.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-3">Trashed Folders</h2>
+              <h2 className="text-[11px] font-mono uppercase tracking-widest text-[#6B6760] mb-3">Trashed Folders</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {trashedFolders.map((f) => (
                   <div
                     key={f.id}
-                    className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-white/[0.08]"
+                    className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#191917] border border-[#E6E3DC] dark:border-white/[0.08]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <FolderIcon className="w-4 h-4 shrink-0" style={{ color: f.color }} />
@@ -485,7 +480,7 @@ export const Dashboard: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => restoreFolder(f.id)}
-                        className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/10"
+                        className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10"
                         title="Restore"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -493,7 +488,7 @@ export const Dashboard: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => permanentDeleteFolder(f.id)}
-                        className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10"
+                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-500/10"
                         title="Delete permanently"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -507,47 +502,49 @@ export const Dashboard: React.FC = () => {
 
           {filteredDocs.length === 0 ? (
             <div className="h-full min-h-[340px] flex flex-col items-center justify-center text-center max-w-md mx-auto">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/15 to-sky-500/10 border border-indigo-500/20 flex items-center justify-center mb-5 shadow-inner">
-                <Sparkles className="w-7 h-7 text-indigo-400" strokeWidth={1.6} />
+              <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#191917] border border-[#E6E3DC] dark:border-white/[0.1] flex items-center justify-center mb-5 shadow-xs">
+                <FilePlus2 className="w-6 h-6 text-[#C85A32]" strokeWidth={1.5} />
               </div>
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 font-display">
+              <h3 className="font-serif-editorial text-2xl">
                 {dashboardFilter === 'trash' ? 'Trash is empty' : 'Your study desk is ready'}
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 mb-6 leading-relaxed">
+              <p className="text-xs text-[#6B6760] dark:text-[#9A968E] mt-2 mb-6 leading-relaxed">
                 {dashboardFilter === 'trash'
-                  ? 'Deleted PDFs and folders can be restored anytime from here.'
-                  : 'Drag & drop lecture notes, coaching PDFs, or textbooks. Annotate, organize by subject, and sync securely to your Supabase account.'}
+                  ? 'Deleted documents can be restored anytime from here.'
+                  : 'Drag & drop lecture notes, textbooks, or worksheets. Everything is stored locally and auto-backed up when signed in.'}
               </p>
               {dashboardFilter !== 'trash' && (
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-lg shadow-indigo-500/20 transition-all"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#141413] dark:bg-[#F4F3EF] text-[#FAF9F6] dark:text-[#111110] text-xs font-semibold hover:opacity-90"
                 >
-                  <Upload className="w-4 h-4" />
-                  <span>Import Your First PDF</span>
+                  <Upload className="w-4 h-4" strokeWidth={1.75} />
+                  <span>Import PDF</span>
                 </button>
               )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {filteredDocs.map((doc: PdfDocumentMeta) => {
+              {filteredDocs.map((doc: PdfDocumentMeta, idx) => {
                 const folderName = folders.find((f) => f.id === doc.folderId)?.name;
                 const isSelected = selectedDocIds.includes(doc.id);
                 const firstPage = doc.pages[0];
                 return (
-                  <div
+                  <motion.div
                     key={doc.id}
-                    className={`group rounded-2xl bg-white dark:bg-[#111114] border transition-all overflow-hidden flex flex-col ${
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.25) }}
+                    className={`group rounded-2xl bg-white dark:bg-[#191917] border transition-all overflow-hidden flex flex-col ${
                       isSelected
-                        ? 'border-indigo-500 ring-2 ring-indigo-500/25'
-                        : 'border-zinc-200/90 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.18] hover:shadow-xl hover:shadow-black/20'
+                        ? 'border-[#C85A32] ring-2 ring-[#C85A32]/20'
+                        : 'border-[#E6E3DC] dark:border-white/[0.08] hover:border-[#141413]/25 dark:hover:border-white/[0.18] hover:shadow-lg hover:shadow-black/[0.04]'
                     }`}
                   >
-                    {/* Live Cover Preview Area */}
                     <div
                       onClick={() => dashboardFilter !== 'trash' && openDocument(doc.id)}
-                      className="relative h-40 bg-zinc-100 dark:bg-[#09090c] border-b border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-center overflow-hidden cursor-pointer"
+                      className="relative h-44 bg-[#F1EFEA] dark:bg-[#111110] border-b border-[#EAE7E0] dark:border-white/[0.06] flex items-center justify-center overflow-hidden cursor-pointer"
                     >
                       {firstPage ? (
                         <div className="pointer-events-none transform group-hover:scale-[1.03] transition-transform duration-300">
@@ -558,26 +555,23 @@ export const Dashboard: React.FC = () => {
                             fitMode="page"
                             zoom={1}
                             maxWidth={220}
-                            maxHeight={142}
+                            maxHeight={154}
                             interactive={false}
                             showAnnotations={false}
                           />
                         </div>
                       ) : (
-                        <FileText className="w-10 h-10 text-zinc-600" />
+                        <FileText className="w-10 h-10 text-[#6B6760]/40" />
                       )}
 
                       {dashboardFilter !== 'trash' && (
                         <>
-                          <div
-                            className="absolute top-2.5 left-2.5"
-                            onClick={(e) => e.stopPropagation()}
-                          >
+                          <div className="absolute top-2.5 left-2.5" onClick={(e) => e.stopPropagation()}>
                             <input
                               type="checkbox"
                               checked={isSelected}
                               onChange={() => toggleSelectDoc(doc.id)}
-                              className="w-4 h-4 rounded border-zinc-500 bg-black/40 text-indigo-500 focus:ring-indigo-500"
+                              className="w-4 h-4 rounded border-zinc-400 accent-[#C85A32]"
                               title="Select to merge"
                             />
                           </div>
@@ -589,8 +583,8 @@ export const Dashboard: React.FC = () => {
                             }}
                             className={`absolute top-2.5 right-2.5 p-1.5 rounded-lg backdrop-blur-md transition-colors ${
                               doc.favorite
-                                ? 'bg-amber-500/20 text-amber-400'
-                                : 'bg-black/40 text-zinc-300 opacity-0 group-hover:opacity-100 hover:text-amber-400'
+                                ? 'bg-amber-500/20 text-amber-500'
+                                : 'bg-black/35 text-white opacity-0 group-hover:opacity-100 hover:text-amber-300'
                             }`}
                             title="Toggle favorite"
                           >
@@ -599,12 +593,11 @@ export const Dashboard: React.FC = () => {
                         </>
                       )}
 
-                      <span className="absolute bottom-2 right-2.5 px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md text-[10px] font-mono text-zinc-200">
+                      <span className="absolute bottom-2 right-2.5 px-2 py-0.5 rounded-md bg-[#141413]/75 backdrop-blur-md text-[10px] font-mono text-[#FAF9F6]">
                         {doc.pages.length}p
                       </span>
                     </div>
 
-                    {/* Metadata & Actions */}
                     <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
                         <button
@@ -613,19 +606,17 @@ export const Dashboard: React.FC = () => {
                           onClick={() => openDocument(doc.id)}
                           className="text-left w-full"
                         >
-                          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2 group-hover:text-indigo-400 transition-colors leading-snug">
+                          <h3 className="text-sm font-semibold line-clamp-2 group-hover:text-[#C85A32] transition-colors leading-snug">
                             {doc.name}
                           </h3>
                         </button>
 
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6B6760] dark:text-[#9A968E]">
                           <span className="font-mono">{formatBytes(doc.sizeBytes)}</span>
                           {folderName && (
                             <>
                               <span>•</span>
-                              <span className="truncate max-w-[120px] text-indigo-500 dark:text-indigo-400 font-medium">
-                                {folderName}
-                              </span>
+                              <span className="truncate max-w-[120px] font-medium text-[#C85A32]">{folderName}</span>
                             </>
                           )}
                         </div>
@@ -635,7 +626,7 @@ export const Dashboard: React.FC = () => {
                             {doc.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] text-[10px] text-zinc-600 dark:text-zinc-300"
+                                className="px-2 py-0.5 rounded-md bg-[#F7F6F2] dark:bg-white/[0.06] text-[10px] text-[#6B6760] dark:text-[#9A968E]"
                               >
                                 #{tag}
                               </span>
@@ -644,20 +635,20 @@ export const Dashboard: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-white/[0.06] flex items-center justify-between gap-1">
+                      <div className="mt-4 pt-3 border-t border-[#EAE7E0] dark:border-white/[0.06] flex items-center justify-between gap-1">
                         {dashboardFilter === 'trash' ? (
                           <>
                             <button
                               type="button"
                               onClick={() => restoreDocument(doc.id)}
-                              className="flex items-center gap-1 text-xs font-medium text-emerald-400 hover:underline"
+                              className="flex items-center gap-1 text-xs font-medium text-emerald-600 hover:underline"
                             >
                               <RotateCcw className="w-3.5 h-3.5" /> Restore
                             </button>
                             <button
                               type="button"
                               onClick={() => permanentDeleteDocument(doc.id)}
-                              className="flex items-center gap-1 text-xs font-medium text-rose-400 hover:underline"
+                              className="flex items-center gap-1 text-xs font-medium text-rose-600 hover:underline"
                             >
                               <Trash2 className="w-3.5 h-3.5" /> Delete
                             </button>
@@ -667,57 +658,57 @@ export const Dashboard: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openDocument(doc.id)}
-                              className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 hover:text-indigo-300"
+                              className="text-xs font-semibold text-[#141413] dark:text-[#F4F3EF] hover:text-[#C85A32] transition-colors"
                             >
                               Open →
                             </button>
-                            <div className="flex items-center gap-0.5 text-zinc-400">
+                            <div className="flex items-center gap-0.5 text-[#6B6760] dark:text-[#9A968E]">
                               <button
                                 type="button"
                                 title="Tags"
                                 onClick={() => openDialog({ kind: 'tags-doc', doc })}
-                                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-200"
+                                className="p-1.5 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                               >
-                                <Tag className="w-3.5 h-3.5" />
+                                <Tag className="w-3.5 h-3.5" strokeWidth={1.6} />
                               </button>
                               <button
                                 type="button"
                                 title="Move to folder"
                                 onClick={() => openDialog({ kind: 'move-doc', doc })}
-                                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-200"
+                                className="p-1.5 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                               >
-                                <FolderInput className="w-3.5 h-3.5" />
+                                <FolderInput className="w-3.5 h-3.5" strokeWidth={1.6} />
                               </button>
                               <button
                                 type="button"
                                 title="Rename"
                                 onClick={() => openDialog({ kind: 'rename-doc', doc })}
-                                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-200"
+                                className="p-1.5 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                               >
-                                <Edit3 className="w-3.5 h-3.5" />
+                                <Edit3 className="w-3.5 h-3.5" strokeWidth={1.6} />
                               </button>
                               <button
                                 type="button"
                                 title="Duplicate"
                                 onClick={() => copyDocument(doc.id)}
-                                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-200"
+                                className="p-1.5 rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                               >
-                                <Copy className="w-3.5 h-3.5" />
+                                <Copy className="w-3.5 h-3.5" strokeWidth={1.6} />
                               </button>
                               <button
                                 type="button"
                                 title="Move to Trash"
                                 onClick={() => deleteDocument(doc.id)}
-                                className="p-1.5 rounded-lg hover:bg-rose-500/10 hover:text-rose-400"
+                                className="p-1.5 rounded-lg hover:bg-rose-500/10 hover:text-rose-600"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.6} />
                               </button>
                             </div>
                           </>
                         )}
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -725,19 +716,19 @@ export const Dashboard: React.FC = () => {
         </div>
       </main>
 
-      {/* Clean In-App Dialog Modal (Replaces browser window.prompt) */}
+      {/* In-App Dialog Modal */}
       {dialog && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setDialog(null)}
         >
           <form
             onSubmit={handleDialogSubmit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#111114] border border-zinc-200 dark:border-white/[0.1] shadow-2xl overflow-hidden"
+            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#191917] border border-[#E6E3DC] dark:border-white/[0.1] shadow-2xl overflow-hidden"
           >
-            <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-white/[0.07] flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <div className="px-5 py-4 border-b border-[#EAE7E0] dark:border-white/[0.08] flex items-center justify-between">
+              <h3 className="text-sm font-semibold">
                 {dialog.kind === 'new-folder'
                   ? 'New Subject / Folder'
                   : dialog.kind === 'rename-folder'
@@ -750,7 +741,7 @@ export const Dashboard: React.FC = () => {
                   ? 'Move Document'
                   : 'Merge Selected PDFs'}
               </h3>
-              <button type="button" onClick={() => setDialog(null)} className="text-zinc-400 hover:text-zinc-200">
+              <button type="button" onClick={() => setDialog(null)} className="text-[#6B6760]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -760,9 +751,9 @@ export const Dashboard: React.FC = () => {
                 <select
                   value={dialogFolderPick}
                   onChange={(e) => setDialogFolderPick(e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-white/[0.05] border border-zinc-200 dark:border-white/[0.1] outline-none text-zinc-900 dark:text-zinc-100"
+                  className="w-full px-3 py-2.5 text-sm rounded-xl bg-[#F7F6F2] dark:bg-white/[0.05] border border-[#E6E3DC] dark:border-white/[0.1] outline-none"
                 >
-                  <option value="">Workspace Root (No Folder)</option>
+                  <option value="">Workspace Root</option>
                   {activeFolders.map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.name}
@@ -775,15 +766,13 @@ export const Dashboard: React.FC = () => {
                   type="text"
                   value={dialogInput}
                   onChange={(e) => setDialogInput(e.target.value)}
-                  placeholder={
-                    dialog.kind === 'tags-doc' ? 'physics, chapter-5, revision' : 'Enter name...'
-                  }
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-zinc-50 dark:bg-white/[0.05] border border-zinc-200 dark:border-white/[0.1] focus:border-indigo-500 outline-none text-zinc-900 dark:text-zinc-100"
+                  placeholder={dialog.kind === 'tags-doc' ? 'physics, chapter-5, revision' : 'Enter name...'}
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#F7F6F2] dark:bg-white/[0.05] border border-[#E6E3DC] dark:border-white/[0.1] focus:border-[#C85A32] outline-none"
                 />
               )}
 
               {dialog.kind === 'new-folder' && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   {FOLDER_COLORS.map((c) => (
                     <button
                       key={c}
@@ -791,7 +780,7 @@ export const Dashboard: React.FC = () => {
                       onClick={() => setDialogColor(c)}
                       style={{ backgroundColor: c }}
                       className={`w-6 h-6 rounded-full transition-transform ${
-                        dialogColor === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111114] scale-110' : ''
+                        dialogColor === c ? 'ring-2 ring-[#141413] dark:ring-white ring-offset-2 scale-110' : ''
                       }`}
                     />
                   ))}
@@ -799,17 +788,17 @@ export const Dashboard: React.FC = () => {
               )}
             </div>
 
-            <div className="px-5 py-3 bg-zinc-50 dark:bg-white/[0.02] border-t border-zinc-200 dark:border-white/[0.07] flex justify-end gap-2">
+            <div className="px-5 py-3.5 bg-[#F7F6F2] dark:bg-white/[0.03] border-t border-[#EAE7E0] dark:border-white/[0.08] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDialog(null)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-zinc-500 hover:text-zinc-200"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#6B6760]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white"
+                className="px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#141413] dark:bg-[#F4F3EF] text-[#FAF9F6] dark:text-[#111110]"
               >
                 Save
               </button>
