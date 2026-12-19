@@ -103,8 +103,8 @@ const LazyThumbnail: React.FC<{
       onClick={onClick}
       className={`w-full flex flex-col items-center p-2 rounded-xl border transition-all ${
         active
-          ? 'border-sky-500 bg-sky-50/70 dark:bg-sky-950/40 ring-1 ring-sky-500/30'
-          : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60'
+          ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/30'
+          : 'border-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.04]'
       }`}
     >
       {visible ? (
@@ -122,10 +122,10 @@ const LazyThumbnail: React.FC<{
       ) : (
         <div
           style={{ width, height: Math.round(width * 1.35) }}
-          className="bg-slate-200/70 dark:bg-slate-800 rounded-xs animate-pulse"
+          className="bg-zinc-200/70 dark:bg-white/[0.06] rounded-xs animate-pulse"
         />
       )}
-      <span className="mt-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">{index + 1}</span>
+      <span className="mt-1.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">{index + 1}</span>
     </button>
   );
 };
@@ -179,15 +179,18 @@ export const EditorWorkspace: React.FC = () => {
   const [searchMatches, setSearchMatches] = useState<number[]>([]);
   const [searching, setSearching] = useState(false);
 
-  // ResizeObserver for responsive fit-to-page without cropping (PRD Section 7)
+  // Hand / Pan drag scrolling state
+  const [panning, setPanning] = useState(false);
+  const panOrigin = useRef({ x: 0, y: 0, scrollLeft: 0, scrollTop: 0 });
+
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     const update = () => {
       const rect = el.getBoundingClientRect();
       setStageSize({
-        width: Math.max(280, Math.floor(rect.width - 40)),
-        height: Math.max(280, Math.floor(rect.height - 40)),
+        width: Math.max(280, Math.floor(rect.width - 48)),
+        height: Math.max(280, Math.floor(rect.height - 48)),
       });
     };
     update();
@@ -198,14 +201,14 @@ export const EditorWorkspace: React.FC = () => {
 
   if (!doc || !tab) {
     return (
-      <div className="flex-1 flex items-center justify-center text-sm text-slate-400">
+      <div className="flex-1 flex items-center justify-center text-sm text-zinc-500">
         Select a PDF from your workspace to start studying.
       </div>
     );
   }
 
   const currentPageDesc = doc.pages[tab.currentPage - 1] || doc.pages[0];
-  const thumbWidth = thumbnailSize === 'sm' ? 96 : thumbnailSize === 'lg' ? 168 : 132;
+  const thumbWidth = thumbnailSize === 'sm' ? 96 : thumbnailSize === 'lg' ? 164 : 130;
 
   const runSearch = async () => {
     if (!searchQuery.trim()) {
@@ -227,27 +230,27 @@ export const EditorWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-slate-100 dark:bg-slate-950 relative">
-      {/* Primary Editor Toolbar (Hidden in Focus Mode) */}
+    <div className="flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-[#09090b] relative">
+      {/* Sleek Editor Toolbar (Hidden in Focus Mode) */}
       {!focusMode && (
-        <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2.5 py-1.5 flex flex-col gap-1.5 shrink-0">
-          {/* Row 1: Navigation, View Modes, Zoom, Modes, Export */}
+        <div className="bg-white/95 dark:bg-[#0d0d10]/95 backdrop-blur-md border-b border-zinc-200 dark:border-white/[0.07] px-3 py-2 flex flex-col gap-2 shrink-0">
+          {/* Row 1 */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setThumbnailSidebarOpen(!thumbnailSidebarOpen)}
-                className={`p-1.5 rounded-lg ${
+                className={`p-1.5 rounded-lg transition-colors ${
                   thumbnailSidebarOpen
-                    ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-indigo-500/15 text-indigo-400'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
                 }`}
                 title="Toggle Thumbnails"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg p-0.5">
+              <div className="flex items-center bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/[0.06] rounded-xl p-0.5">
                 {(
                   [
                     { id: 'single', label: 'Single Page', icon: File },
@@ -262,10 +265,10 @@ export const EditorWorkspace: React.FC = () => {
                       key={m.id}
                       type="button"
                       onClick={() => setTabViewMode(doc.id, m.id)}
-                      className={`p-1.5 rounded-md transition-colors ${
+                      className={`p-1.5 rounded-lg transition-all ${
                         tab.viewMode === m.id
-                          ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                          : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                          ? 'bg-white dark:bg-white/[0.12] text-zinc-900 dark:text-white shadow-xs'
+                          : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
                       }`}
                       title={m.label}
                     >
@@ -275,14 +278,13 @@ export const EditorWorkspace: React.FC = () => {
                 })}
               </div>
 
-              <div className="w-px h-5 bg-slate-200 dark:bg-slate-800 mx-1" />
+              <div className="w-px h-5 bg-zinc-200 dark:bg-white/[0.08] mx-1" />
 
-              {/* Page Navigation */}
               <button
                 type="button"
                 disabled={tab.currentPage <= 1}
                 onClick={() => setTabPage(doc.id, tab.currentPage - 1)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
+                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] disabled:opacity-30"
                 title="Previous page"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -295,46 +297,46 @@ export const EditorWorkspace: React.FC = () => {
                   if (!isNaN(num)) setTabPage(doc.id, num);
                   setPageInput('');
                 }}
-                className="flex items-center gap-1 text-xs"
+                className="flex items-center gap-1.5 text-xs"
               >
                 <input
                   type="text"
                   value={pageInput}
                   onChange={(e) => setPageInput(e.target.value)}
                   placeholder={`${tab.currentPage}`}
-                  className="w-10 text-center py-1 rounded-md bg-slate-100 dark:bg-slate-800 outline-none font-medium tabular-nums"
+                  className="w-10 text-center py-1 rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-transparent focus:border-indigo-500 outline-none font-mono font-medium"
                 />
-                <span className="text-slate-400">/ {doc.pages.length}</span>
+                <span className="text-zinc-500 font-mono">/ {doc.pages.length}</span>
               </form>
 
               <button
                 type="button"
                 disabled={tab.currentPage >= doc.pages.length}
                 onClick={() => setTabPage(doc.id, tab.currentPage + 1)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
+                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] disabled:opacity-30"
                 title="Next page"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Zoom & Fit Controls */}
+            {/* Zoom & Fit */}
             <div className="flex items-center gap-1 text-xs">
               <button
                 type="button"
                 onClick={() => setTabZoom(doc.id, tab.zoom - 0.15)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
                 title="Zoom Out"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
-              <span className="w-11 text-center font-medium tabular-nums text-slate-600 dark:text-slate-300">
+              <span className="w-12 text-center font-mono text-[11px] text-zinc-600 dark:text-zinc-300">
                 {tab.fitMode === 'page' ? 'Fit' : tab.fitMode === 'width' ? 'Width' : `${Math.round(tab.zoom * 100)}%`}
               </span>
               <button
                 type="button"
                 onClick={() => setTabZoom(doc.id, tab.zoom + 0.15)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
                 title="Zoom In"
               >
                 <ZoomIn className="w-4 h-4" />
@@ -342,8 +344,7 @@ export const EditorWorkspace: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setTabFitMode(doc.id, tab.fitMode === 'page' ? 'width' : 'page')}
-                className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium"
-                title="Toggle Fit-to-Page / Fit-to-Width"
+                className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.1] font-medium text-[11px]"
               >
                 {tab.fitMode === 'page' ? 'Fit Page' : 'Fit Width'}
               </button>
@@ -351,7 +352,7 @@ export const EditorWorkspace: React.FC = () => {
                 type="button"
                 onClick={() => setSearchBarOpen(!searchBarOpen)}
                 className={`p-1.5 rounded-lg ${
-                  searchBarOpen ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-600' : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                  searchBarOpen ? 'bg-indigo-500/20 text-indigo-400' : 'hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
                 }`}
                 title="Search in PDF (Ctrl+F)"
               >
@@ -359,35 +360,35 @@ export const EditorWorkspace: React.FC = () => {
               </button>
             </div>
 
-            {/* Modes, Panels & Export */}
+            {/* Modes & Panels */}
             <div className="flex items-center gap-1 text-xs">
               <button
                 type="button"
                 onClick={() => setPageManagerOpen(true)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"
-                title="Page Manager (Reorder, Rotate, Split, Extract, Replace)"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] font-medium"
+                title="Page Manager"
               >
-                <Layers className="w-3.5 h-3.5 text-sky-500" />
+                <Layers className="w-3.5 h-3.5 text-sky-400" />
                 <span className="hidden xl:inline">Pages</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setFocusMode(true)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"
-                title="Teacher / Focus Mode (in-app distraction-free layout)"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] font-medium"
+                title="Teacher / Focus Mode"
               >
-                <BookOpen className="w-3.5 h-3.5 text-emerald-500" />
+                <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
                 <span className="hidden lg:inline">Focus</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setPresentationMode(true)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-medium"
-                title="Presentation Mode (Fullscreen Stage)"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] font-medium"
+                title="Presentation Mode"
               >
-                <Presentation className="w-3.5 h-3.5 text-violet-500" />
+                <Presentation className="w-3.5 h-3.5 text-violet-400" />
                 <span className="hidden xl:inline">Present</span>
               </button>
 
@@ -397,13 +398,13 @@ export const EditorWorkspace: React.FC = () => {
                   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
                   else document.exitFullscreen?.().catch(() => {});
                 }}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06]"
                 title="Browser Fullscreen"
               >
                 <Maximize className="w-3.5 h-3.5" />
               </button>
 
-              <div className="w-px h-5 bg-slate-200 dark:bg-slate-800 mx-0.5" />
+              <div className="w-px h-5 bg-zinc-200 dark:bg-white/[0.08] mx-0.5" />
 
               {(
                 [
@@ -420,10 +421,10 @@ export const EditorWorkspace: React.FC = () => {
                     key={p.id}
                     type="button"
                     onClick={() => setRightPanelTab(active ? 'none' : p.id)}
-                    className={`p-1.5 rounded-lg ${
+                    className={`p-1.5 rounded-lg transition-colors ${
                       active
-                        ? 'bg-sky-50 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400'
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-indigo-500/20 text-indigo-400'
+                        : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
                     }`}
                     title={p.label}
                   >
@@ -435,7 +436,7 @@ export const EditorWorkspace: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setExportModalOpen(true)}
-                className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-semibold hover:opacity-90"
+                className="ml-1 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export</span>
@@ -443,8 +444,8 @@ export const EditorWorkspace: React.FC = () => {
             </div>
           </div>
 
-          {/* Row 2: Annotation Tools & Undo/Redo */}
-          <div className="flex items-center gap-1 overflow-x-auto pt-1 border-t border-slate-100 dark:border-slate-800/80">
+          {/* Row 2: Annotation Tools */}
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1.5 border-t border-zinc-100 dark:border-white/[0.05]">
             {ALL_TOOLS.map((tool) => {
               const Icon = tool.icon;
               const active = activeTool === tool.id;
@@ -453,10 +454,10 @@ export const EditorWorkspace: React.FC = () => {
                   key={tool.id}
                   type="button"
                   onClick={() => setActiveTool(tool.id)}
-                  className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs shrink-0 transition-colors ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs shrink-0 transition-all ${
                     active
-                      ? 'bg-slate-900 text-white dark:bg-sky-500 dark:text-slate-950 font-medium'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-indigo-600 text-white font-medium shadow-sm shadow-indigo-500/25'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06] hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                   title={tool.label}
                 >
@@ -466,30 +467,39 @@ export const EditorWorkspace: React.FC = () => {
               );
             })}
 
-            <div className="w-px h-5 bg-slate-200 dark:bg-slate-800 mx-1 shrink-0" />
+            <div className="w-px h-5 bg-zinc-200 dark:bg-white/[0.08] mx-1.5 shrink-0" />
 
-            {/* Quick color swatches */}
-            <div className="flex items-center gap-1 shrink-0">
-              {['#0ea5e9', '#ef4444', '#10b981', '#f59e0b', '#facc15', '#0f172a'].map((c) => (
+            {/* Curated Ink Swatches + Custom Color Picker */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {['#818cf8', '#38bdf8', '#f43f5e', '#34d399', '#facc15', '#ffffff', '#09090b'].map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setToolColor(c)}
                   style={{ backgroundColor: c }}
-                  className={`w-4 h-4 rounded-full border ${
-                    toolColor === c ? 'ring-2 ring-sky-500 ring-offset-1' : 'border-slate-300 dark:border-slate-600'
+                  className={`w-4 h-4 rounded-full border transition-transform ${
+                    toolColor === c
+                      ? 'ring-2 ring-indigo-500 ring-offset-1 ring-offset-[#0d0d10] scale-110'
+                      : 'border-zinc-400/50'
                   }`}
                   title={`Color ${c}`}
                 />
               ))}
+              <input
+                type="color"
+                value={toolColor}
+                onChange={(e) => setToolColor(e.target.value)}
+                className="w-5 h-5 rounded cursor-pointer bg-transparent border-0 p-0"
+                title="Custom ink color"
+              />
             </div>
 
-            <div className="w-px h-5 bg-slate-200 dark:bg-slate-800 mx-1 shrink-0" />
+            <div className="w-px h-5 bg-zinc-200 dark:bg-white/[0.08] mx-1.5 shrink-0" />
 
             <button
               type="button"
               onClick={() => undo(doc.id)}
-              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+              className="p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06] shrink-0"
               title="Undo (Ctrl+Z)"
             >
               <Undo2 className="w-4 h-4" />
@@ -497,7 +507,7 @@ export const EditorWorkspace: React.FC = () => {
             <button
               type="button"
               onClick={() => redo(doc.id)}
-              className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+              className="p-1.5 rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.06] shrink-0"
               title="Redo (Ctrl+Y)"
             >
               <Redo2 className="w-4 h-4" />
@@ -506,10 +516,10 @@ export const EditorWorkspace: React.FC = () => {
         </div>
       )}
 
-      {/* Search Bar Overlay */}
+      {/* Search Overlay */}
       {searchBarOpen && (
-        <div className="absolute top-3 right-4 z-30 flex items-center gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg text-xs">
-          <Search className="w-3.5 h-3.5 text-slate-400" />
+        <div className="absolute top-3 right-4 z-30 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-[#141418] border border-zinc-200 dark:border-white/[0.1] shadow-2xl text-xs">
+          <Search className="w-3.5 h-3.5 text-zinc-400" />
           <input
             autoFocus
             type="text"
@@ -517,53 +527,48 @@ export const EditorWorkspace: React.FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && runSearch()}
             placeholder="Search text in PDF..."
-            className="bg-transparent outline-none w-44"
+            className="bg-transparent outline-none w-44 text-zinc-900 dark:text-zinc-100"
           />
-          <button
-            type="button"
-            onClick={runSearch}
-            className="px-2 py-1 rounded-md bg-sky-600 text-white font-medium"
-          >
+          <button type="button" onClick={runSearch} className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-medium">
             {searching ? '...' : 'Find'}
           </button>
           {searchMatches.length > 0 && (
-            <div className="flex items-center gap-1 text-[11px] text-slate-500">
+            <div className="flex items-center gap-1 text-[11px] text-zinc-400">
               <span>{searchMatches.length} pg</span>
               {searchMatches.slice(0, 4).map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => setTabPage(doc.id, p)}
-                  className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 text-sky-600"
+                  className="px-1.5 py-0.5 rounded bg-white/[0.06] hover:bg-indigo-500/20 text-indigo-400 font-mono"
                 >
                   {p}
                 </button>
               ))}
             </div>
           )}
-          <button type="button" onClick={() => setSearchBarOpen(false)} className="text-slate-400 hover:text-slate-700">
+          <button type="button" onClick={() => setSearchBarOpen(false)} className="text-zinc-400 hover:text-zinc-200">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Main Split Workspace: Thumbnails | PDF Stage | Right Panel */}
+      {/* Main Split Workspace */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Thumbnail Sidebar */}
         {!focusMode && thumbnailSidebarOpen && (
-          <aside className="w-48 lg:w-52 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col shrink-0 hidden sm:flex">
-            <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-slate-500 uppercase tracking-wider">Pages</span>
+          <aside className="w-48 lg:w-52 bg-white dark:bg-[#0d0d10] border-r border-zinc-200 dark:border-white/[0.07] flex-col shrink-0 hidden sm:flex">
+            <div className="px-3.5 py-2.5 border-b border-zinc-100 dark:border-white/[0.06] flex items-center justify-between text-[11px]">
+              <span className="font-semibold text-zinc-400 uppercase tracking-widest text-[10px]">Pages</span>
               <div className="flex gap-1">
                 {(['sm', 'md', 'lg'] as const).map((sz) => (
                   <button
                     key={sz}
                     type="button"
                     onClick={() => setThumbnailSize(sz)}
-                    className={`px-1.5 py-0.5 rounded uppercase ${
+                    className={`px-1.5 py-0.5 rounded uppercase font-mono text-[10px] ${
                       thumbnailSize === sz
-                        ? 'bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 font-semibold'
-                        : 'text-slate-400 hover:text-slate-600'
+                        ? 'bg-indigo-500/20 text-indigo-400 font-semibold'
+                        : 'text-zinc-500 hover:text-zinc-300'
                     }`}
                   >
                     {sz[0]}
@@ -571,7 +576,7 @@ export const EditorWorkspace: React.FC = () => {
                 ))}
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-2 space-y-2">
+            <div className="flex-1 overflow-y-auto p-2.5 space-y-2">
               {doc.pages.map((pg, idx) => (
                 <LazyThumbnail
                   key={pg.id}
@@ -587,8 +592,30 @@ export const EditorWorkspace: React.FC = () => {
           </aside>
         )}
 
-        {/* PDF Stage */}
-        <div ref={stageRef} className="flex-1 overflow-auto p-5 flex justify-center">
+        {/* PDF Stage with working Hand/Pan drag scrolling */}
+        <div
+          ref={stageRef}
+          onMouseDown={(e) => {
+            if (activeTool !== 'pan' || !stageRef.current) return;
+            setPanning(true);
+            panOrigin.current = {
+              x: e.clientX,
+              y: e.clientY,
+              scrollLeft: stageRef.current.scrollLeft,
+              scrollTop: stageRef.current.scrollTop,
+            };
+          }}
+          onMouseMove={(e) => {
+            if (!panning || !stageRef.current) return;
+            stageRef.current.scrollLeft = panOrigin.current.scrollLeft - (e.clientX - panOrigin.current.x);
+            stageRef.current.scrollTop = panOrigin.current.scrollTop - (e.clientY - panOrigin.current.y);
+          }}
+          onMouseUp={() => setPanning(false)}
+          onMouseLeave={() => setPanning(false)}
+          className={`flex-1 overflow-auto p-6 flex justify-center ${
+            activeTool === 'pan' ? (panning ? 'cursor-grabbing' : 'cursor-grab') : ''
+          }`}
+        >
           {tab.viewMode === 'single' && currentPageDesc && (
             <div className="m-auto flex flex-col items-center">
               <PdfPageCanvas
@@ -605,7 +632,7 @@ export const EditorWorkspace: React.FC = () => {
           )}
 
           {tab.viewMode === 'two-page' && (
-            <div className="m-auto flex flex-wrap lg:flex-nowrap items-start justify-center gap-4">
+            <div className="m-auto flex flex-wrap lg:flex-nowrap items-start justify-center gap-5">
               {doc.pages.slice(tab.currentPage - 1, tab.currentPage + 1).map((pg) => (
                 <PdfPageCanvas
                   key={pg.id}
@@ -614,7 +641,7 @@ export const EditorWorkspace: React.FC = () => {
                   page={pg}
                   fitMode={tab.fitMode}
                   zoom={tab.zoom}
-                  maxWidth={Math.floor((stageSize.width - 20) / 2)}
+                  maxWidth={Math.floor((stageSize.width - 24) / 2)}
                   maxHeight={stageSize.height}
                   interactive={true}
                 />
@@ -625,7 +652,7 @@ export const EditorWorkspace: React.FC = () => {
           {tab.viewMode === 'continuous' && (
             <div className="flex flex-col items-center gap-6 pb-16">
               {doc.pages.map((pg, idx) => (
-                <div key={pg.id} className="flex flex-col items-center gap-1.5">
+                <div key={pg.id} className="flex flex-col items-center gap-2">
                   <PdfPageCanvas
                     documentId={doc.id}
                     originalBlobId={doc.originalBlobId}
@@ -636,7 +663,7 @@ export const EditorWorkspace: React.FC = () => {
                     maxHeight={stageSize.height}
                     interactive={true}
                   />
-                  <span className="text-[11px] text-slate-400">Page {idx + 1}</span>
+                  <span className="text-[11px] font-mono text-zinc-500">Page {idx + 1}</span>
                 </div>
               ))}
             </div>
@@ -652,10 +679,10 @@ export const EditorWorkspace: React.FC = () => {
                     setTabPage(doc.id, idx + 1);
                     setTabViewMode(doc.id, 'single');
                   }}
-                  className={`flex flex-col items-center p-3 rounded-2xl bg-white dark:bg-slate-900 border transition-all hover:shadow-md ${
+                  className={`flex flex-col items-center p-3 rounded-2xl bg-white dark:bg-[#111114] border transition-all hover:shadow-lg ${
                     tab.currentPage === idx + 1
-                      ? 'border-sky-500 ring-2 ring-sky-500/20'
-                      : 'border-slate-200 dark:border-slate-800'
+                      ? 'border-indigo-500 ring-2 ring-indigo-500/25'
+                      : 'border-zinc-200 dark:border-white/[0.08]'
                   }`}
                 >
                   <PdfPageCanvas
@@ -669,18 +696,18 @@ export const EditorWorkspace: React.FC = () => {
                     interactive={false}
                     showAnnotations={true}
                   />
-                  <span className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300">Page {idx + 1}</span>
+                  <span className="mt-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">Page {idx + 1}</span>
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Right Side Panel (Notes / Bookmarks / Versions / Properties) */}
+        {/* Right Side Panel */}
         {!focusMode && rightPanelTab !== 'none' && (
-          <aside className="w-72 lg:w-80 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col shrink-0">
-            <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <aside className="w-72 lg:w-80 bg-white dark:bg-[#0d0d10] border-l border-zinc-200 dark:border-white/[0.07] flex flex-col shrink-0">
+            <div className="px-4 py-3 border-b border-zinc-200 dark:border-white/[0.07] flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
                 {rightPanelTab === 'notes'
                   ? 'Study Notes'
                   : rightPanelTab === 'bookmarks'
@@ -692,7 +719,7 @@ export const EditorWorkspace: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setRightPanelTab('none')}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                className="p-1 rounded-lg text-zinc-400 hover:text-zinc-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -711,11 +738,11 @@ export const EditorWorkspace: React.FC = () => {
               {rightPanelTab === 'versions' && <VersionHistoryPanel documentId={doc.id} />}
 
               {rightPanelTab === 'properties' && (
-                <div className="p-4 space-y-5 text-xs">
+                <div className="p-5 space-y-5 text-xs">
                   <div>
-                    <label className="block font-medium text-slate-700 dark:text-slate-300 mb-2">Annotation Color</label>
+                    <label className="block font-medium text-zinc-700 dark:text-zinc-300 mb-2.5">Ink Color</label>
                     <div className="flex flex-wrap gap-2">
-                      {['#0ea5e9', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#facc15', '#ffffff', '#0f172a'].map(
+                      {['#818cf8', '#38bdf8', '#f43f5e', '#34d399', '#fbbf24', '#a78bfa', '#facc15', '#ffffff', '#09090b'].map(
                         (c) => (
                           <button
                             key={c}
@@ -723,7 +750,7 @@ export const EditorWorkspace: React.FC = () => {
                             onClick={() => setToolColor(c)}
                             style={{ backgroundColor: c }}
                             className={`w-6 h-6 rounded-full border ${
-                              toolColor === c ? 'ring-2 ring-sky-500 ring-offset-2' : 'border-slate-300 dark:border-slate-600'
+                              toolColor === c ? 'ring-2 ring-indigo-500 ring-offset-2 ring-offset-[#0d0d10]' : 'border-zinc-600'
                             }`}
                           />
                         )
@@ -731,7 +758,7 @@ export const EditorWorkspace: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                       Stroke Thickness ({toolStrokeWidth}px)
                     </label>
                     <input
@@ -740,11 +767,11 @@ export const EditorWorkspace: React.FC = () => {
                       max={18}
                       value={toolStrokeWidth}
                       onChange={(e) => setToolStrokeWidth(Number(e.target.value))}
-                      className="w-full"
+                      className="w-full accent-indigo-500"
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                       Opacity ({Math.round(toolOpacity * 100)}%)
                     </label>
                     <input
@@ -754,12 +781,12 @@ export const EditorWorkspace: React.FC = () => {
                       step={0.05}
                       value={toolOpacity}
                       onChange={(e) => setToolOpacity(Number(e.target.value))}
-                      className="w-full"
+                      className="w-full accent-indigo-500"
                     />
                   </div>
                   {activeTool === 'blackout' && (
-                    <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                      <strong>Blackout (Visual Only):</strong> Covers content visually; underlying PDF text is not removed.
+                    <div className="p-3 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/20 leading-relaxed">
+                      <strong>Blackout (Visual Only):</strong> Covers content visually; underlying PDF text is not stripped.
                     </div>
                   )}
                 </div>
@@ -769,10 +796,7 @@ export const EditorWorkspace: React.FC = () => {
         )}
       </div>
 
-      {/* Focus Mode Floating Toolbar & Drawers */}
       {focusMode && <FocusModeToolbar doc={doc} currentPage={tab.currentPage} />}
-
-      {/* Modals & Presentation Stage */}
       {pageManagerOpen && <PageManagerModal doc={doc} onClose={() => setPageManagerOpen(false)} />}
       {exportModalOpen && <ExportModal doc={doc} onClose={() => setExportModalOpen(false)} />}
       {presentationMode && (

@@ -1,8 +1,8 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist/types/src/display/api';
 import { db } from '../db/database';
+import { downloadPdfBlobFromCloud, getActiveUserId } from './cloudSync';
 
-// Configure local worker & auxiliary assets (PRD Section 7)
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
 
 const documentCache = new Map<string, Promise<PDFDocumentProxy>>();
@@ -13,11 +13,21 @@ export async function getPdfDocumentByBlobId(blobId: string): Promise<PDFDocumen
   if (cached) return cached;
 
   const loader = (async () => {
-    const record = await db.documentBlobs.get(blobId);
+    let record = await db.documentBlobs.get(blobId);
     if (!record) {
-      throw new Error(`PDF binary not found in local storage (${blobId})`);
+      // Attempt on-demand restore from Supabase Storage if signed in
+      const userId = await getActiveUserId();
+      if (userId) {
+        const downloaded = await downloadPdfBlobFromCloud(userId, blobId);
+        if (downloaded) {
+          record = { id: blobId, data: downloaded, createdAt: Date.now() };
+        }
+      }
     }
-    // Always clone the buffer because PDF.js transfers it to the worker
+    if (!record) {
+      throw new Error('PDF binary not found locally or in cloud storage.');
+    }
+
     const dataCopy = new Uint8Array(record.data.slice(0));
     const loadingTask = pdfjsLib.getDocument({
       data: dataCopy,
@@ -47,7 +57,7 @@ export async function getPdfPageCountFromBuffer(buffer: ArrayBuffer): Promise<nu
     cMapPacked: true,
     standardFontDataUrl: '/pdfjs/standard_fonts/',
     // @ts-expect-error pdfjs-dist v4 runtime supports wasmUrl for OpenJPEG/ICC decoders
-      wasmUrl: '/pdfjs/wasm/',
+    wasmUrl: '/pdfjs/wasm/',
     isEvalSupported: false,
   });
   const doc = await loadingTask.promise;
@@ -71,10 +81,6 @@ export interface RenderPageOptions {
   rotation?: number;
 }
 
-/**
- * HiDPI-safe, cancellation-safe PDF.js canvas renderer.
- * Strictly cancels & awaits any prior RenderTask on the same canvas before starting a new one.
- */
 export async function renderPdfPageToCanvas({
   canvas,
   page,
@@ -87,7 +93,7 @@ export async function renderPdfPageToCanvas({
       existingTask.cancel();
       await existingTask.promise;
     } catch {
-      // Expected RenderingCancelledException
+      // Expected cancellation
     }
   }
 
@@ -104,11 +110,8 @@ export async function renderPdfPageToCanvas({
   canvas.style.height = `${viewport.height}px`;
 
   const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) {
-    throw new Error('Unable to acquire 2D canvas context');
-  }
+  if (!ctx) throw new Error('Unable to acquire 2D canvas context');
 
-  // Reset transform & clear backing canvas before rendering
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, backingWidth, backingHeight);
@@ -126,9 +129,7 @@ export async function renderPdfPageToCanvas({
     await renderTask.promise;
   } catch (err: unknown) {
     const name = (err as { name?: string })?.name;
-    if (name !== 'RenderingCancelledException') {
-      throw err;
-    }
+    if (name !== 'RenderingCancelledException') throw err;
   } finally {
     if (activeRenderTasks.get(canvas) === renderTask) {
       activeRenderTasks.delete(canvas);
@@ -138,11 +139,7 @@ export async function renderPdfPageToCanvas({
   return { width: viewport.width, height: viewport.height };
 }
 
-export async function searchPdfText(
-  blobId: string,
-  pageNumber: number,
-  query: string
-): Promise<boolean> {
+export async function searchPdfText(blobId: string, pageNumber: number, query: string): Promise<boolean> {
   const q = query.trim().toLowerCase();
   if (!q) return false;
   try {
